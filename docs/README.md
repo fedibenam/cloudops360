@@ -12,3 +12,26 @@ Cloud, DevOps, and Microservices practices using Docker, GitLab CI/CD, and Terra
 - Cloud: AWS (later phase)
 
 ## Project Structure
+cloudops360/
+├── backend/
+│   └── Dockerfile
+├── frontend/
+│   └── Dockerfile
+├── ci-cd/
+│   └── .gitlab-ci.yml
+├── terraform/
+│   └── main.tf
+├── docker-compose.yml
+└── README.md
+## Current Status
+🚧 Project initialization and architecture setup.
+
+## Roadmap
+- [ ] Choose and implement first microservice
+- [ ] Dockerize backend and frontend
+- [ ] Configure GitLab CI pipeline
+- [ ] Infrastructure provisioning with Terraform
+- [ ] Monitoring & logging (later)
+
+## Author
+Fedi Ben Hamouda
