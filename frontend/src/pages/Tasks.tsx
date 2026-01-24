@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios, { AxiosError } from 'axios';
 import './Tasks.css';
@@ -27,20 +27,16 @@ const Tasks: React.FC = () => {
   });
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    fetchTasks();
-  }, []);
-
-  const getAuthHeader = () => {
+  const getAuthHeader = useCallback(() => {
     const token = localStorage.getItem('token');
     if (!token) {
       navigate('/login');
       return null;
     }
     return { Authorization: `Bearer ${token}` };
-  };
+  }, [navigate]);
 
-  const fetchTasks = async () => {
+  const fetchTasks = useCallback(async () => {
     try {
       const headers = getAuthHeader();
       if (!headers) return;
@@ -56,7 +52,11 @@ const Tasks: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [getAuthHeader, navigate]);
+
+  useEffect(() => {
+    fetchTasks();
+  }, [fetchTasks]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

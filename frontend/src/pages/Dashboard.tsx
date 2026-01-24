@@ -72,6 +72,13 @@ const Dashboard: React.FC = () => {
             </button>
           </div>
           <div className="card">
+            <h3>🔔 Notifications</h3>
+            <p>View and manage your notifications</p>
+            <button className="card-btn" onClick={() => navigate('/notifications')}>
+              View Notifications
+            </button>
+          </div>
+          <div className="card">
             <h3>⚙️ Settings</h3>
             <p>Configure your account</p>
             <button className="card-btn">Manage Settings</button>
