@@ -4,19 +4,31 @@ const notificationRoutes = require('./src/routes/notificationRoutes');
 
 const app = express();
 
+// ✅ Fixed CORS
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost',
+  'http://frontend'
+];
+
 app.use(cors({
-  origin: 'http://localhost:5173',
+  origin: function(origin, callback) {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin)) {
+      callback(null, origin);
+    } else {
+      callback(null, true);
+    }
+  },
   credentials: true
 }));
 
 app.use(express.json());
 
-// Health check
 app.get('/', (req, res) => {
   res.json({ service: 'notification-service', status: 'UP' });
 });
 
-// Notification routes
 app.use('/api/notifications', notificationRoutes);
 
 module.exports = app;

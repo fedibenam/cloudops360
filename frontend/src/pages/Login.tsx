@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { AUTH_API } from '../config/api';
 import './Auth.css';
 
 /* =========================
@@ -55,7 +56,7 @@ const Login: React.FC = () => {
 
     try {
       const response = await axios.post<LoginResponse>(
-        'http://localhost:3001/api/auth/login',
+        `${AUTH_API}/login`,
         formData
       );
 

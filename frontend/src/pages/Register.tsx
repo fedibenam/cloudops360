@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { AUTH_API } from '../config/api';
 import './Auth.css';
 
 /* =========================
@@ -52,7 +53,7 @@ const Register: React.FC = () => {
     setError('');
 
     try {
-      await axios.post('http://localhost:3001/api/auth/register', formData);
+      await axios.post(`${AUTH_API}/register`, formData);
       alert('Registration successful! Please login.');
       navigate('/login');
     } catch (err: unknown) {

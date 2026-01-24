@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios, { AxiosError } from 'axios';
+import { TASKS_API } from '../config/api';
 import './Tasks.css';
 
 interface Task {
@@ -41,7 +42,7 @@ const Tasks: React.FC = () => {
       const headers = getAuthHeader();
       if (!headers) return;
 
-      const response = await axios.get('http://localhost:3002/api/tasks', { headers });
+      const response = await axios.get(TASKS_API, { headers });
       setTasks(response.data.tasks);
     } catch (err) {
       if (err instanceof AxiosError && err.response?.status === 401) {
@@ -68,12 +69,12 @@ const Tasks: React.FC = () => {
 
       if (editingTask) {
         await axios.put(
-          `http://localhost:3002/api/tasks/${editingTask.id}`,
+          `${TASKS_API}/${editingTask.id}`,
           formData,
           { headers }
         );
       } else {
-        await axios.post('http://localhost:3002/api/tasks', formData, { headers });
+        await axios.post(TASKS_API, formData, { headers });
       }
 
       setShowModal(false);
@@ -94,7 +95,7 @@ const Tasks: React.FC = () => {
       const headers = getAuthHeader();
       if (!headers) return;
 
-      await axios.delete(`http://localhost:3002/api/tasks/${id}`, { headers });
+      await axios.delete(`${TASKS_API}/${id}`, { headers });
       fetchTasks();
     } catch (err) {
       console.error('Failed to delete task:', err);

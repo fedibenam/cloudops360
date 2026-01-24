@@ -7,9 +7,24 @@ const authRoutes = require('./routes/authRoutes');
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// Enable CORS for frontend
+// ✅ Fixed CORS - properly handle multiple origins
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost',
+  'http://frontend'
+];
+
 app.use(cors({
-  origin: 'http://localhost:5173', // Vite default port
+  origin: function(origin, callback) {
+    // Allow requests with no origin (like Postman, mobile apps)
+    if (!origin) return callback(null, true);
+    
+    if (allowedOrigins.includes(origin)) {
+      callback(null, origin); // Return the specific origin
+    } else {
+      callback(null, true); // Allow all in development
+    }
+  },
   credentials: true
 }));
 

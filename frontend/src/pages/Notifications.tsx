@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios, { AxiosError } from 'axios';
+import { NOTIFICATIONS_API } from '../config/api';
 import './Notifications.css';
 
 interface Notification {
@@ -38,7 +39,7 @@ const Notifications: React.FC = () => {
       const headers = getAuthHeader();
       if (!headers) return;
 
-      const response = await axios.get('http://localhost:3003/api/notifications', { headers });
+      const response = await axios.get(NOTIFICATIONS_API, { headers });
       setNotifications(response.data.notifications);
     } catch (err) {
       if (err instanceof AxiosError && err.response?.status === 401) {
@@ -56,7 +57,7 @@ const Notifications: React.FC = () => {
       const headers = getAuthHeader();
       if (!headers) return;
 
-      const response = await axios.get('http://localhost:3003/api/notifications/unread-count', { headers });
+      const response = await axios.get(`${NOTIFICATIONS_API}/unread-count`, { headers });
       setUnreadCount(response.data.unreadCount);
     } catch (err) {
       console.error('Failed to fetch unread count:', err);
@@ -76,7 +77,7 @@ const Notifications: React.FC = () => {
       const headers = getAuthHeader();
       if (!headers) return;
 
-      await axios.post('http://localhost:3003/api/notifications', formData, { headers });
+      await axios.post(NOTIFICATIONS_API, formData, { headers });
 
       setShowModal(false);
       setFormData({ type: 'info', message: '' });
@@ -94,7 +95,7 @@ const Notifications: React.FC = () => {
       const headers = getAuthHeader();
       if (!headers) return;
 
-      await axios.put(`http://localhost:3003/api/notifications/${id}/read`, {}, { headers });
+      await axios.put(`${NOTIFICATIONS_API}/${id}/read`, {}, { headers });
       fetchNotifications();
       fetchUnreadCount();
     } catch (err) {
@@ -109,7 +110,7 @@ const Notifications: React.FC = () => {
       const headers = getAuthHeader();
       if (!headers) return;
 
-      await axios.delete(`http://localhost:3003/api/notifications/${id}`, { headers });
+      await axios.delete(`${NOTIFICATIONS_API}/${id}`, { headers });
       fetchNotifications();
       fetchUnreadCount();
     } catch (err) {
