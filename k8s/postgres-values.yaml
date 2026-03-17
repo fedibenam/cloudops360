@@ -1,0 +1,22 @@
+global:
+  postgresql:
+    auth:
+      username: cloudops_user
+      password: changeme123
+      database: cloudops_db
+
+primary:
+  persistence:
+    enabled: true
+    size: 1Gi
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+service:
+  type: ClusterIP
+  port: 5432

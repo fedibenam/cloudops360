@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-config
+  namespace: cloudops-dev
+data:
+  VITE_AUTH_SERVICE_URL: "http://cloudops.local/api/auth"
+  VITE_TASK_SERVICE_URL: "http://cloudops.local/api/tasks"
+  VITE_NOTIFICATION_SERVICE_URL: "http://cloudops.local/api/notifications"

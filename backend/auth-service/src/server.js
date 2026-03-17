@@ -29,6 +29,17 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+// ✅✅✅ ADD HEALTH CHECK ENDPOINT HERE - BEFORE ROUTES ✅✅✅
+app.get('/health', (req, res) => {
+    res.status(200).json({ 
+        status: 'UP',
+        service: 'auth-service',
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime()
+    });
+});
+
 app.use('/api/auth', authRoutes);
 
 app.get('/', (req, res) => {

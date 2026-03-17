@@ -29,6 +29,15 @@ app.get('/', (req, res) => {
   res.json({ service: 'task-service', status: 'UP' });
 });
 
+app.get('/health', (req, res) => {
+    res.status(200).json({ 
+        status: 'UP',
+        service: 'task-service',
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime()
+    });
+});
+
 app.use('/api/tasks', taskRoutes);
 
 module.exports = app;

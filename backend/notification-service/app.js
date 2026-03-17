@@ -29,6 +29,15 @@ app.get('/', (req, res) => {
   res.json({ service: 'notification-service', status: 'UP' });
 });
 
+app.get('/health', (req, res) => {
+    res.status(200).json({ 
+        status: 'UP',
+        service: 'notification-service',
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime()
+    });
+});
+
 app.use('/api/notifications', notificationRoutes);
 
 module.exports = app;

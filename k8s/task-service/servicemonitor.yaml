@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: task-service
+  namespace: cloudops-dev
+  labels:
+    app: task-service
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: task-service
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s

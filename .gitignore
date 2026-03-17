@@ -59,3 +59,19 @@ JWT_SECRET=your_super_secret_jwt_key_change_this
 AUTH_PORT=3001
 TASK_PORT=3002
 NOTIFICATION_PORT=3003
+# Kubernetes secrets (never commit!)
+k8s/secrets/postgres-secret.yaml
+k8s/secrets/jwt-secret.yaml
+
+# Helm dependencies
+helm/cloudops360/charts/
+helm/cloudops360/Chart.lock
+
+# Terraform state
+terraform/.terraform/
+terraform/terraform.tfstate
+terraform/terraform.tfstate.backup
+terraform/*.tfvars
+
+# Load test results
+load-tests/results/

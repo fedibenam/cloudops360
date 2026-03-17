@@ -20,6 +20,15 @@ app.get('/', (req, res) => {
   res.json({ service: 'auth-service', status: 'UP' });
 });
 
+app.get('/health', (req, res) => {
+    res.status(200).json({ 
+        status: 'UP',
+        service: 'auth-service',
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime()
+    });
+});
+
 app.listen(PORT, () => {
   console.log(`Auth Service running on port ${PORT}`);
 });
