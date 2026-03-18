@@ -14,6 +14,12 @@ authService:
     limits:
       memory: "256Mi"
       cpu: "250m"
+  hpa:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 5
+    cpuUtilization: 70
+    memoryUtilization: 80
 
 taskService:
   image: task-service
@@ -27,6 +33,12 @@ taskService:
     limits:
       memory: "256Mi"
       cpu: "250m"
+  hpa:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 5
+    cpuUtilization: 70
+    memoryUtilization: 80
 
 notificationService:
   image: notification-service
@@ -40,6 +52,12 @@ notificationService:
     limits:
       memory: "256Mi"
       cpu: "250m"
+  hpa:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 5
+    cpuUtilization: 70
+    memoryUtilization: 80
 
 frontend:
   image: frontend
@@ -53,6 +71,11 @@ frontend:
     limits:
       memory: "128Mi"
       cpu: "100m"
+  hpa:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
+    cpuUtilization: 75
 
 ingress:
   enabled: true
