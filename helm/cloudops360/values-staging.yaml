@@ -1,0 +1,25 @@
+global:
+  imageRegistry: fedibenhamouda
+  imagePullPolicy: Always
+
+authService:
+  replicas: 2
+  tag: staging
+
+taskService:
+  replicas: 2
+  tag: staging
+
+notificationService:
+  replicas: 2
+  tag: staging
+
+frontend:
+  replicas: 1
+  tag: staging
+
+ingress:
+  host: staging.cloudops.local
+
+monitoring:
+  enabled: true

@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: memory-alerts
+  namespace: cloudops-dev
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: memory
+      rules:
+        - alert: HighMemoryUsage
+          expr: container_memory_usage_bytes{namespace="cloudops-dev"} / container_spec_memory_limit_bytes{namespace="cloudops-dev"} > 0.85
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High memory on {{ $labels.pod }}"
+            description: "Pod {{ $labels.pod }} using more than 85% of memory limit."

@@ -1,0 +1,25 @@
+global:
+  imageRegistry: fedibenhamouda
+  imagePullPolicy: Always
+
+authService:
+  replicas: 1
+  tag: latest
+
+taskService:
+  replicas: 1
+  tag: latest
+
+notificationService:
+  replicas: 1
+  tag: latest
+
+frontend:
+  replicas: 1
+  tag: latest
+
+ingress:
+  host: cloudops.local
+
+monitoring:
+  enabled: true

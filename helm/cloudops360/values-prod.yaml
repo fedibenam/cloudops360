@@ -1,0 +1,45 @@
+global:
+  imageRegistry: fedibenhamouda
+  imagePullPolicy: Always
+
+authService:
+  replicas: 3
+  tag: stable
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+taskService:
+  replicas: 3
+  tag: stable
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+notificationService:
+  replicas: 2
+  tag: stable
+
+frontend:
+  replicas: 2
+  tag: stable
+
+ingress:
+  host: cloudops360.com
+
+monitoring:
+  enabled: true
+
+secrets:
+  jwt:
+    secret: "CHANGE-THIS-IN-PROD"
+  postgres:
+    password: "CHANGE-THIS-IN-PROD"

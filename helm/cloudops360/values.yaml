@@ -1,0 +1,74 @@
+global:
+  imageRegistry: fedibenhamouda
+  imagePullPolicy: Always
+
+authService:
+  image: auth-service
+  tag: latest
+  port: 3001
+  replicas: 1
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "250m"
+
+taskService:
+  image: task-service
+  tag: latest
+  port: 3002
+  replicas: 1
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "250m"
+
+notificationService:
+  image: notification-service
+  tag: latest
+  port: 3003
+  replicas: 1
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "250m"
+
+frontend:
+  image: frontend
+  tag: latest
+  port: 80
+  replicas: 1
+  resources:
+    requests:
+      memory: "64Mi"
+      cpu: "50m"
+    limits:
+      memory: "128Mi"
+      cpu: "100m"
+
+ingress:
+  enabled: true
+  host: cloudops.local
+  className: nginx
+
+monitoring:
+  enabled: true
+
+secrets:
+  jwt:
+    secret: "super-secret-jwt-key-change-in-prod"
+    expiresIn: "7d"
+  postgres:
+    host: "postgres-postgresql"
+    port: "5432"
+    user: "cloudops_user"
+    password: "changeme123"
+    database: "cloudops_db"

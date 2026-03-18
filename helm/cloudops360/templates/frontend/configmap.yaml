@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-config
+  namespace: {{ .Release.Namespace }}
+data:
+  VITE_AUTH_SERVICE_URL: "http://{{ .Values.ingress.host }}/api/auth"
+  VITE_TASK_SERVICE_URL: "http://{{ .Values.ingress.host }}/api/tasks"
+  VITE_NOTIFICATION_SERVICE_URL: "http://{{ .Values.ingress.host }}/api/notifications"

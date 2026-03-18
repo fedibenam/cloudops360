@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cpu-alerts
+  namespace: cloudops-dev
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: cpu
+      rules:
+        - alert: HighCPUUsage
+          expr: rate(container_cpu_usage_seconds_total{namespace="cloudops-dev"}[5m]) > 0.8
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High CPU on {{ $labels.pod }}"
+            description: "Pod {{ $labels.pod }} using more than 80% CPU for 5 minutes."
