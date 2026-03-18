@@ -23,3 +23,14 @@ ingress:
 
 monitoring:
   enabled: true
+  
+secrets:
+  jwt:
+    secret: "staging-jwt-secret-key"
+    expiresIn: "7d"
+  postgres:
+    host: "postgres-postgresql"
+    port: "5432"
+    user: "cloudops_user"
+    password: "changeme123"
+    database: "cloudops_db"
