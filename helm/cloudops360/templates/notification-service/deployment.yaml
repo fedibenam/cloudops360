@@ -30,7 +30,7 @@ spec:
             - name: OTEL_SERVICE_NAME
               value: "notification-service"
             - name: OTEL_EXPORTER_OTLP_ENDPOINT
-              value: {{ .Values.tracing.jaegerEndpoint | quote }}
+              value: {{ .Values.tracing.endpoint | quote }}
             - name: OTEL_EXPORTER_OTLP_PROTOCOL
               value: "http/protobuf"
             - name: JWT_SECRET
