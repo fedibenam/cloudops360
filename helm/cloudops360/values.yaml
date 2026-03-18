@@ -95,6 +95,11 @@ secrets:
     user: "cloudops_user"
     password: "changeme123"
     database: "cloudops_db"
-    
+
 networkPolicies:
   enabled: true
+tracing:
+  enabled: true
+  endpoint: "http://jaeger.cloudops-dev.svc.cluster.local:4318"
+
+  

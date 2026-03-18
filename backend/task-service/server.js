@@ -1,3 +1,4 @@
+require('./tracing'); // must be first
 require('dotenv').config();
 const app = require('./app');
 

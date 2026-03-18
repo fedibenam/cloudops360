@@ -1,3 +1,5 @@
+require('./tracing'); // MUST be first line
+
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
