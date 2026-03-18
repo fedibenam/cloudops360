@@ -95,3 +95,6 @@ secrets:
     user: "cloudops_user"
     password: "changeme123"
     database: "cloudops_db"
+    
+networkPolicies:
+  enabled: true
