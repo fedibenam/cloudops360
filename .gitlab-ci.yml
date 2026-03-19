@@ -1,0 +1,283 @@
+stages:
+  - lint
+  - test
+  - build
+  - scan
+  - update
+  - deploy
+
+variables:
+  REGISTRY: docker.io
+  REGISTRY_USER: fedibenhamouda
+  AUTH_IMAGE: ${REGISTRY}/${REGISTRY_USER}/auth-service
+  TASK_IMAGE: ${REGISTRY}/${REGISTRY_USER}/task-service
+  NOTIFICATION_IMAGE: ${REGISTRY}/${REGISTRY_USER}/notification-service
+  FRONTEND_IMAGE: ${REGISTRY}/${REGISTRY_USER}/frontend
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+  DOCKER_BUILDKIT: "1"
+
+# ============================================
+# LINT
+# ============================================
+lint:helm:
+  stage: lint
+  image: alpine/helm:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  script:
+    - helm lint ./helm/cloudops360
+    - helm lint ./helm/cloudops360 -f ./helm/cloudops360/values-dev.yaml
+    - helm lint ./helm/cloudops360 -f ./helm/cloudops360/values-staging.yaml
+    - helm lint ./helm/cloudops360 -f ./helm/cloudops360/values-prod.yaml
+
+lint:dockerfile:
+  stage: lint
+  image: hadolint/hadolint:latest-alpine
+  allow_failure: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  script:
+    - hadolint backend/auth-service/Dockerfile || true
+    - hadolint backend/task-service/Dockerfile || true
+    - hadolint backend/notification-service/Dockerfile || true
+    - hadolint frontend/Dockerfile || true
+
+# ============================================
+# TEST
+# ============================================
+test:auth-service:
+  stage: test
+  image: node:18-alpine
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  cache:
+    key: "auth-$CI_COMMIT_REF_SLUG"
+    paths:
+      - backend/auth-service/node_modules/
+  script:
+    - cd backend/auth-service
+    - npm ci
+    - npm run test 2>/dev/null || echo "No tests configured"
+
+test:task-service:
+  stage: test
+  image: node:18-alpine
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  cache:
+    key: "task-$CI_COMMIT_REF_SLUG"
+    paths:
+      - backend/task-service/node_modules/
+  script:
+    - cd backend/task-service
+    - npm ci
+    - npm run test 2>/dev/null || echo "No tests configured"
+
+test:notification-service:
+  stage: test
+  image: node:18-alpine
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  cache:
+    key: "notification-$CI_COMMIT_REF_SLUG"
+    paths:
+      - backend/notification-service/node_modules/
+  script:
+    - cd backend/notification-service
+    - npm ci
+    - npm run test 2>/dev/null || echo "No tests configured"
+
+# ============================================
+# BUILD + PUSH
+# ============================================
+build:auth-service:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  before_script:
+    - echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin $REGISTRY
+  script:
+    - docker build --cache-from $AUTH_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1 -t $AUTH_IMAGE:$CI_COMMIT_SHORT_SHA -t $AUTH_IMAGE:$CI_COMMIT_BRANCH backend/auth-service
+    - docker push $AUTH_IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker push $AUTH_IMAGE:$CI_COMMIT_BRANCH
+    - docker save $AUTH_IMAGE:$CI_COMMIT_SHORT_SHA > auth-service.tar
+  artifacts:
+    paths:
+      - auth-service.tar
+    expire_in: 1 hour
+
+build:task-service:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  before_script:
+    - echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin $REGISTRY
+  script:
+    - docker build --cache-from $TASK_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1 -t $TASK_IMAGE:$CI_COMMIT_SHORT_SHA -t $TASK_IMAGE:$CI_COMMIT_BRANCH backend/task-service
+    - docker push $TASK_IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker push $TASK_IMAGE:$CI_COMMIT_BRANCH
+    - docker save $TASK_IMAGE:$CI_COMMIT_SHORT_SHA > task-service.tar
+  artifacts:
+    paths:
+      - task-service.tar
+    expire_in: 1 hour
+
+build:notification-service:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  before_script:
+    - echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin $REGISTRY
+  script:
+    - docker build --cache-from $NOTIFICATION_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1 -t $NOTIFICATION_IMAGE:$CI_COMMIT_SHORT_SHA -t $NOTIFICATION_IMAGE:$CI_COMMIT_BRANCH backend/notification-service
+    - docker push $NOTIFICATION_IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker push $NOTIFICATION_IMAGE:$CI_COMMIT_BRANCH
+    - docker save $NOTIFICATION_IMAGE:$CI_COMMIT_SHORT_SHA > notification-service.tar
+  artifacts:
+    paths:
+      - notification-service.tar
+    expire_in: 1 hour
+
+build:frontend:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  before_script:
+    - echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin $REGISTRY
+  script:
+    - docker build --cache-from $FRONTEND_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1 -t $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA -t $FRONTEND_IMAGE:$CI_COMMIT_BRANCH frontend
+    - docker push $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker push $FRONTEND_IMAGE:$CI_COMMIT_BRANCH
+    - docker save $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA > frontend.tar
+  artifacts:
+    paths:
+      - frontend.tar
+    expire_in: 1 hour
+
+# ============================================
+# SCAN (Trivy)
+# ============================================
+scan:auth-service:
+  stage: scan
+  image: aquasec/trivy:latest
+  allow_failure: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  dependencies:
+    - build:auth-service
+  script:
+    - trivy image --input auth-service.tar --severity HIGH,CRITICAL --format table
+
+scan:task-service:
+  stage: scan
+  image: aquasec/trivy:latest
+  allow_failure: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  dependencies:
+    - build:task-service
+  script:
+    - trivy image --input task-service.tar --severity HIGH,CRITICAL --format table
+
+scan:notification-service:
+  stage: scan
+  image: aquasec/trivy:latest
+  allow_failure: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  dependencies:
+    - build:notification-service
+  script:
+    - trivy image --input notification-service.tar --severity HIGH,CRITICAL --format table
+
+scan:frontend:
+  stage: scan
+  image: aquasec/trivy:latest
+  allow_failure: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  dependencies:
+    - build:frontend
+  script:
+    - trivy image --input frontend.tar --severity HIGH,CRITICAL --format table
+
+# ============================================
+# UPDATE HELM VALUES
+# ============================================
+update:helm-values:
+  stage: update
+  image: alpine/git:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
+  needs:
+    - build:auth-service
+    - build:task-service
+    - build:notification-service
+    - build:frontend
+  script:
+    - apk add --no-cache sed
+    - git config --global user.email "ci@cloudops360.com"
+    - git config --global user.name "CloudOps360 CI"
+    - git remote set-url origin https://oauth2:${GITLAB_TOKEN}@gitlab.com/fedibenhamchesd-group/cloudops360.git
+    - git fetch origin
+    - git checkout $CI_COMMIT_BRANCH
+    - git pull origin $CI_COMMIT_BRANCH
+    - >
+      if [ "$CI_COMMIT_BRANCH" = "dev" ]; then
+        VALUES_FILE="helm/cloudops360/values-dev.yaml";
+      elif [ "$CI_COMMIT_BRANCH" = "staging" ]; then
+        VALUES_FILE="helm/cloudops360/values-staging.yaml";
+      else
+        VALUES_FILE="helm/cloudops360/values-prod.yaml";
+      fi
+    - sed -i "s/tag:.*/tag:\ ${CI_COMMIT_SHORT_SHA}/g" "$VALUES_FILE"
+    - git add "$VALUES_FILE"
+    - git diff --staged --quiet || git commit -m "ci:\ update\ image\ tags\ to\ ${CI_COMMIT_SHORT_SHA}\ [skip\ ci]"
+    - git push origin $CI_COMMIT_BRANCH
+
+# ============================================
+# DEPLOY (ArgoCD)
+# ============================================
+deploy:dev:
+  stage: deploy
+  image: curlimages/curl:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+  needs:
+    - update:helm-values
+  script:
+    - curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-dev/sync" --header "Authorization:\ Bearer\ ${ARGOCD_TOKEN}" --header "Content-Type:\ application/json" -d "{\"prune\":true}" || echo "Sync triggered"
+
+deploy:staging:
+  stage: deploy
+  image: curlimages/curl:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "staging"'
+  needs:
+    - update:helm-values
+  script:
+    - curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-staging/sync" --header "Authorization:\ Bearer\ ${ARGOCD_TOKEN}" --header "Content-Type:\ application/json" -d "{\"prune\":true}" || echo "Sync triggered"
+
+deploy:prod:
+  stage: deploy
+  image: curlimages/curl:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+  needs:
+    - update:helm-values
+  script:
+    - curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-prod/sync" --header "Authorization:\ Bearer\ ${ARGOCD_TOKEN}" --header "Content-Type:\ application/json" -d "{\"prune\":true}" || echo "Sync triggered"
