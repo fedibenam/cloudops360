@@ -237,7 +237,7 @@ update:helm-values:
     - git fetch origin
     - git checkout $CI_COMMIT_BRANCH
     - git pull origin $CI_COMMIT_BRANCH
-    - if [ "$CI_COMMIT_BRANCH" = "dev" ]; then export VALUES_FILE="helm/cloudops360/values-dev.yaml"; elif [ "$CI_COMMIT_BRANCH" = "staging" ]; then export VALUES_FILE="helm/cloudops360/values-staging.yaml"; else export VALUES_FILE="helm/cloudops360/values-prod.yaml"; fi
+    - 'if [ "$CI_COMMIT_BRANCH" = "dev" ]; then export VALUES_FILE="helm/cloudops360/values-dev.yaml"; elif [ "$CI_COMMIT_BRANCH" = "staging" ]; then export VALUES_FILE="helm/cloudops360/values-staging.yaml"; else export VALUES_FILE="helm/cloudops360/values-prod.yaml"; fi'
     - sed -i "s/tag:.*/tag: ${CI_COMMIT_SHORT_SHA}/g" "$VALUES_FILE"
     - git add "$VALUES_FILE"
     - git diff --staged --quiet || git commit -m "ci: update image tags to ${CI_COMMIT_SHORT_SHA} [skip ci]"
