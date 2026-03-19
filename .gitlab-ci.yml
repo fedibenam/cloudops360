@@ -233,14 +233,14 @@ update:helm-values:
     - apk add --no-cache sed
     - git config --global user.email "ci@cloudops360.com"
     - git config --global user.name "CloudOps360 CI"
-    - git remote set-url origin https://oauth2:${GITLAB_TOKEN}@gitlab.com/fedibenhamchesd-group/cloudops360.git
+    - 'git remote set-url origin https://oauth2:${GITLAB_TOKEN}@gitlab.com/fedibenhamchesd-group/cloudops360.git'
     - git fetch origin
     - git checkout $CI_COMMIT_BRANCH
     - git pull origin $CI_COMMIT_BRANCH
     - 'if [ "$CI_COMMIT_BRANCH" = "dev" ]; then export VALUES_FILE="helm/cloudops360/values-dev.yaml"; elif [ "$CI_COMMIT_BRANCH" = "staging" ]; then export VALUES_FILE="helm/cloudops360/values-staging.yaml"; else export VALUES_FILE="helm/cloudops360/values-prod.yaml"; fi'
-    - sed -i "s/tag:.*/tag: ${CI_COMMIT_SHORT_SHA}/g" "$VALUES_FILE"
+    - 'sed -i "s/tag:.*/tag: ${CI_COMMIT_SHORT_SHA}/g" "$VALUES_FILE"'
     - git add "$VALUES_FILE"
-    - git diff --staged --quiet || git commit -m "ci: update image tags to ${CI_COMMIT_SHORT_SHA} [skip ci]"
+    - 'git diff --staged --quiet || git commit -m "ci: update image tags to ${CI_COMMIT_SHORT_SHA} [skip ci]"'
     - git push origin $CI_COMMIT_BRANCH
 
 # ============================================
@@ -254,7 +254,7 @@ deploy:dev:
   needs:
     - update:helm-values
   script:
-    - curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-dev/sync" --header "Authorization: Bearer ${ARGOCD_TOKEN}" --header "Content-Type: application/json" -d "{\"prune\":true}"
+    - 'curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-dev/sync" --header "Authorization: Bearer ${ARGOCD_TOKEN}" --header "Content-Type: application/json" -d "{\"prune\":true}"'
 
 deploy:staging:
   stage: deploy
@@ -264,7 +264,7 @@ deploy:staging:
   needs:
     - update:helm-values
   script:
-    - curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-staging/sync" --header "Authorization: Bearer ${ARGOCD_TOKEN}" --header "Content-Type: application/json" -d "{\"prune\":true}"
+    - 'curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-staging/sync" --header "Authorization: Bearer ${ARGOCD_TOKEN}" --header "Content-Type: application/json" -d "{\"prune\":true}"'
 
 deploy:prod:
   stage: deploy
@@ -275,4 +275,4 @@ deploy:prod:
   needs:
     - update:helm-values
   script:
-    - curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-prod/sync" --header "Authorization: Bearer ${ARGOCD_TOKEN}" --header "Content-Type: application/json" -d "{\"prune\":true}"
+    - 'curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-prod/sync" --header "Authorization: Bearer ${ARGOCD_TOKEN}" --header "Content-Type: application/json" -d "{\"prune\":true}"'
