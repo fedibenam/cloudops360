@@ -43,3 +43,8 @@ secrets:
     secret: "CHANGE-THIS-IN-PROD"
   postgres:
     password: "CHANGE-THIS-IN-PROD"
+
+tracing:
+  enabled: true
+  jaegerEndpoint: "http://jaeger.cloudops-dev.svc.cluster.local:4318"
+  jaegerHost: ""

@@ -23,3 +23,8 @@ ingress:
 
 monitoring:
   enabled: true
+
+tracing:
+  enabled: true
+  jaegerEndpoint: "http://jaeger.cloudops-dev.svc.cluster.local:4318"
+  jaegerHost: "jaeger.cloudops.local"
