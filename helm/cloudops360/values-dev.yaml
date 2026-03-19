@@ -4,19 +4,19 @@ global:
 
 authService:
   replicas: 1
-  tag: dae7639b
+  tag: 4debac39
 
 taskService:
   replicas: 1
-  tag: dae7639b
+  tag: 4debac39
 
 notificationService:
   replicas: 1
-  tag: dae7639b
+  tag: 4debac39
 
 frontend:
   replicas: 1
-  tag: dae7639b
+  tag: 4debac39
 
 ingress:
   host: cloudops.local
