@@ -174,7 +174,9 @@ build:frontend:
 # ============================================
 scan:auth-service:
   stage: scan
-  image: aquasec/trivy:latest
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
   allow_failure: true
   rules:
     - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
@@ -185,7 +187,9 @@ scan:auth-service:
 
 scan:task-service:
   stage: scan
-  image: aquasec/trivy:latest
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
   allow_failure: true
   rules:
     - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
@@ -196,7 +200,9 @@ scan:task-service:
 
 scan:notification-service:
   stage: scan
-  image: aquasec/trivy:latest
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
   allow_failure: true
   rules:
     - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
@@ -207,7 +213,9 @@ scan:notification-service:
 
 scan:frontend:
   stage: scan
-  image: aquasec/trivy:latest
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
   allow_failure: true
   rules:
     - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
