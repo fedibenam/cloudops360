@@ -229,7 +229,9 @@ scan:frontend:
 # ============================================
 update:helm-values:
   stage: update
-  image: alpine/git:latest
+  image:
+    name: alpine/git:latest
+    entrypoint: [""]
   rules:
     - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
   needs:
