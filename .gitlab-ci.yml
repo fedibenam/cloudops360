@@ -103,7 +103,7 @@ build:auth-service:
   before_script:
     - echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin $REGISTRY
   script:
-    - docker build --cache-from $AUTH_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1 -t $AUTH_IMAGE:$CI_COMMIT_SHORT_SHA -t $AUTH_IMAGE:$CI_COMMIT_BRANCH backend/auth-service
+    - docker build --platform linux/amd64 --cache-from $AUTH_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1 -t $AUTH_IMAGE:$CI_COMMIT_SHORT_SHA -t $AUTH_IMAGE:$CI_COMMIT_BRANCH backend/auth-service
     - docker push $AUTH_IMAGE:$CI_COMMIT_SHORT_SHA
     - docker push $AUTH_IMAGE:$CI_COMMIT_BRANCH
     - docker save $AUTH_IMAGE:$CI_COMMIT_SHORT_SHA > auth-service.tar
@@ -122,7 +122,7 @@ build:task-service:
   before_script:
     - echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin $REGISTRY
   script:
-    - docker build --cache-from $TASK_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1 -t $TASK_IMAGE:$CI_COMMIT_SHORT_SHA -t $TASK_IMAGE:$CI_COMMIT_BRANCH backend/task-service
+    - docker build --platform linux/amd64 --cache-from $TASK_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1 -t $TASK_IMAGE:$CI_COMMIT_SHORT_SHA -t $TASK_IMAGE:$CI_COMMIT_BRANCH backend/task-service
     - docker push $TASK_IMAGE:$CI_COMMIT_SHORT_SHA
     - docker push $TASK_IMAGE:$CI_COMMIT_BRANCH
     - docker save $TASK_IMAGE:$CI_COMMIT_SHORT_SHA > task-service.tar
@@ -141,7 +141,7 @@ build:notification-service:
   before_script:
     - echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin $REGISTRY
   script:
-    - docker build --cache-from $NOTIFICATION_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1 -t $NOTIFICATION_IMAGE:$CI_COMMIT_SHORT_SHA -t $NOTIFICATION_IMAGE:$CI_COMMIT_BRANCH backend/notification-service
+    - docker build --platform linux/amd64 --cache-from $NOTIFICATION_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1 -t $NOTIFICATION_IMAGE:$CI_COMMIT_SHORT_SHA -t $NOTIFICATION_IMAGE:$CI_COMMIT_BRANCH backend/notification-service
     - docker push $NOTIFICATION_IMAGE:$CI_COMMIT_SHORT_SHA
     - docker push $NOTIFICATION_IMAGE:$CI_COMMIT_BRANCH
     - docker save $NOTIFICATION_IMAGE:$CI_COMMIT_SHORT_SHA > notification-service.tar
@@ -160,7 +160,7 @@ build:frontend:
   before_script:
     - echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin $REGISTRY
   script:
-    - docker build --cache-from $FRONTEND_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1 -t $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA -t $FRONTEND_IMAGE:$CI_COMMIT_BRANCH frontend
+    - docker build --platform linux/amd64 --cache-from $FRONTEND_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1 -t $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA -t $FRONTEND_IMAGE:$CI_COMMIT_BRANCH frontend
     - docker push $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA
     - docker push $FRONTEND_IMAGE:$CI_COMMIT_BRANCH
     - docker save $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA > frontend.tar
