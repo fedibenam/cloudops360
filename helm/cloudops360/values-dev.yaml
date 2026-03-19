@@ -4,19 +4,19 @@ global:
 
 authService:
   replicas: 1
-  tag: latest
+  tag: c3ef98e3
 
 taskService:
   replicas: 1
-  tag: latest
+  tag: c3ef98e3
 
 notificationService:
   replicas: 1
-  tag: latest
+  tag: c3ef98e3
 
 frontend:
   replicas: 1
-  tag: latest
+  tag: c3ef98e3
 
 ingress:
   host: cloudops.local
