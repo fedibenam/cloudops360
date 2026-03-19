@@ -22,7 +22,9 @@ variables:
 # ============================================
 lint:helm:
   stage: lint
-  image: alpine/helm:latest
+  image:
+    name: alpine/helm:latest
+    entrypoint: [""]
   rules:
     - if: '$CI_COMMIT_BRANCH =~ /^(dev|staging|main)$/'
   script:
@@ -235,17 +237,10 @@ update:helm-values:
     - git fetch origin
     - git checkout $CI_COMMIT_BRANCH
     - git pull origin $CI_COMMIT_BRANCH
-    - >
-      if [ "$CI_COMMIT_BRANCH" = "dev" ]; then
-        VALUES_FILE="helm/cloudops360/values-dev.yaml";
-      elif [ "$CI_COMMIT_BRANCH" = "staging" ]; then
-        VALUES_FILE="helm/cloudops360/values-staging.yaml";
-      else
-        VALUES_FILE="helm/cloudops360/values-prod.yaml";
-      fi
-    - sed -i "s/tag:.*/tag:\ ${CI_COMMIT_SHORT_SHA}/g" "$VALUES_FILE"
+    - export VALUES_FILE=$([ "$CI_COMMIT_BRANCH" = "dev" ] && echo "helm/cloudops360/values-dev.yaml" || ([ "$CI_COMMIT_BRANCH" = "staging" ] && echo "helm/cloudops360/values-staging.yaml" || echo "helm/cloudops360/values-prod.yaml"))
+    - sed -i "s/tag:.*/tag: ${CI_COMMIT_SHORT_SHA}/g" "$VALUES_FILE"
     - git add "$VALUES_FILE"
-    - git diff --staged --quiet || git commit -m "ci:\ update\ image\ tags\ to\ ${CI_COMMIT_SHORT_SHA}\ [skip\ ci]"
+    - git diff --staged --quiet || git commit -m "ci: update image tags to ${CI_COMMIT_SHORT_SHA} [skip ci]"
     - git push origin $CI_COMMIT_BRANCH
 
 # ============================================
@@ -259,7 +254,7 @@ deploy:dev:
   needs:
     - update:helm-values
   script:
-    - curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-dev/sync" --header "Authorization:\ Bearer\ ${ARGOCD_TOKEN}" --header "Content-Type:\ application/json" -d "{\"prune\":true}" || echo "Sync triggered"
+    - curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-dev/sync" --header "Authorization: Bearer ${ARGOCD_TOKEN}" --header "Content-Type: application/json" -d "{\"prune\":true}"
 
 deploy:staging:
   stage: deploy
@@ -269,7 +264,7 @@ deploy:staging:
   needs:
     - update:helm-values
   script:
-    - curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-staging/sync" --header "Authorization:\ Bearer\ ${ARGOCD_TOKEN}" --header "Content-Type:\ application/json" -d "{\"prune\":true}" || echo "Sync triggered"
+    - curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-staging/sync" --header "Authorization: Bearer ${ARGOCD_TOKEN}" --header "Content-Type: application/json" -d "{\"prune\":true}"
 
 deploy:prod:
   stage: deploy
@@ -280,4 +275,4 @@ deploy:prod:
   needs:
     - update:helm-values
   script:
-    - curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-prod/sync" --header "Authorization:\ Bearer\ ${ARGOCD_TOKEN}" --header "Content-Type:\ application/json" -d "{\"prune\":true}" || echo "Sync triggered"
+    - curl -k -X POST "${ARGOCD_SERVER}/api/v1/applications/cloudops360-prod/sync" --header "Authorization: Bearer ${ARGOCD_TOKEN}" --header "Content-Type: application/json" -d "{\"prune\":true}"
