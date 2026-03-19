@@ -1,4 +1,4 @@
-{{- if and .Values.tracing.enabled .Values.tracing.jaegerHost }}
+{{- if and .Values.tracing.enabled (ne .Values.tracing.jaegerHost "") }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
