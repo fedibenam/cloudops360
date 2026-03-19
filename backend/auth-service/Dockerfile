@@ -1,21 +1,15 @@
-FROM node:18-alpine
-
+FROM node:18-alpine AS builder
 WORKDIR /app
-
-# Install build tools for native modules
 RUN apk add --no-cache python3 make g++
-
-# Copy package files
 COPY package*.json ./
-
-# Install dependencies and rebuild native modules
-RUN npm ci --only=production && npm rebuild bcrypt --build-from-source
-
-# Copy source code
+RUN npm ci --omit=dev && npm rebuild bcrypt --build-from-source
 COPY . .
 
-# Expose port
+FROM node:18-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/src ./src
 EXPOSE 3001
-
-# Start the service
 CMD ["node", "src/server.js"]
