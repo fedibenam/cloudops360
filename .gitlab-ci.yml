@@ -258,7 +258,10 @@ update:helm-values:
 # ============================================
 deploy:dev:
   stage: deploy
-  image: curlimages/curl:latest
+  image:
+    name: curlimages/curl:latest
+    entrypoint: [""]
+  allow_failure: true # ArgoCD auto-sync handles deployment; this triggers immediate sync when accessible
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
   needs:
@@ -268,7 +271,10 @@ deploy:dev:
 
 deploy:staging:
   stage: deploy
-  image: curlimages/curl:latest
+  image:
+    name: curlimages/curl:latest
+    entrypoint: [""]
+  allow_failure: true # ArgoCD auto-sync handles deployment; this triggers immediate sync when accessible
   rules:
     - if: '$CI_COMMIT_BRANCH == "staging"'
   needs:
@@ -278,7 +284,10 @@ deploy:staging:
 
 deploy:prod:
   stage: deploy
-  image: curlimages/curl:latest
+  image:
+    name: curlimages/curl:latest
+    entrypoint: [""]
+  allow_failure: true # ArgoCD auto-sync handles deployment; this triggers immediate sync when accessible
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: manual
