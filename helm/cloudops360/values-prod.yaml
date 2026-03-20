@@ -4,7 +4,7 @@ global:
 
 authService:
   replicas: 3
-  tag: stable
+  tag: 4053abd9
   resources:
     requests:
       memory: "256Mi"
@@ -15,7 +15,7 @@ authService:
 
 taskService:
   replicas: 3
-  tag: stable
+  tag: 4053abd9
   resources:
     requests:
       memory: "256Mi"
@@ -26,11 +26,11 @@ taskService:
 
 notificationService:
   replicas: 2
-  tag: stable
+  tag: 4053abd9
 
 frontend:
   replicas: 2
-  tag: stable
+  tag: 4053abd9
 
 ingress:
   host: cloudops360.com
